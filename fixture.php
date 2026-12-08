@@ -49,58 +49,65 @@ include 'header.php';
 ?>
 
 <main>
-    <section>
-        <h2>League Fixtures & Results</h2>
-        
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h2>League Fixtures &amp; Results</h2>
+                <p class="section-subtitle">Search by club name. Logged-in members see their favourite team pinned first.</p>
+            </div>
+        </div>
+
         <!-- The Search Form -->
-        <form action="fixture.php" method="get" style="margin-bottom: 20px;">
+        <form action="fixture.php" method="get" class="search-bar">
             <input type="text" name="search" placeholder="Search for a team..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search'], ENT_QUOTES, 'UTF-8') : ''; ?>">
-            <button type="submit" style="padding: 5px 15px;">Search</button>
+            <button type="submit">Search</button>
             <?php if (isset($_GET['search']) && trim($_GET['search']) !== ''): ?>
-                <a href="fixture.php" style="margin-left: 10px; color: #ffcc00; text-decoration: none; font-weight: bold;">Clear</a>
+                <a href="fixture.php" class="btn-secondary">Clear</a>
             <?php endif; ?>
         </form>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Date & Time</th>
-                    <th>Home Team</th>
-                    <th>Score</th>
-                    <th>Away Team</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (count($matches) > 0): ?>
-                    <?php foreach ($matches as $match): ?>
-                        <?php 
-                        // Visual Bonus: Highlight the row yellow if it features the user's favourite team
-                        $is_fav = ($fav_team_id && ($match['home_id'] == $fav_team_id || $match['away_id'] == $fav_team_id));
-                        $row_style = $is_fav ? "background-color: #fff3cd; color: #121212; font-weight: bold;" : "";
-                        ?>
-                        <tr style="<?php echo $row_style; ?>">
-                            <td><?php echo date('Y-m-d H:i', strtotime($match['match_date'])); ?></td>
-                            <td><?php echo htmlspecialchars($match['home_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
-                                <!-- If scores exist, show them. Otherwise show 'vs' for upcoming matches -->
-                                <?php 
-                                if ($match['home_score'] !== null && $match['away_score'] !== null) {
-                                    echo (int)$match['home_score'] . " - " . (int)$match['away_score'];
-                                } else {
-                                    echo "vs";
-                                }
-                                ?>
-                            </td>
-                            <td><?php echo htmlspecialchars($match['away_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
+        <div class="table-wrap">
+            <table>
+                <thead>
                     <tr>
-                        <td colspan="4" style="text-align: center;">No matches found.</td>
+                        <th class="col-left">Date &amp; Time</th>
+                        <th>Home Team</th>
+                        <th>Score</th>
+                        <th>Away Team</th>
                     </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php if (count($matches) > 0): ?>
+                        <?php foreach ($matches as $match): ?>
+                            <?php
+                            $is_fav = ($fav_team_id && ($match['home_id'] == $fav_team_id || $match['away_id'] == $fav_team_id));
+                            ?>
+                            <tr class="<?php echo $is_fav ? 'fav-row' : ''; ?>">
+                                <td class="col-left">
+                                    <?php echo date('M j, Y · H:i', strtotime($match['match_date'])); ?>
+                                    <?php if ($is_fav): ?>
+                                        <span class="fav-tag">Favourite</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><strong><?php echo htmlspecialchars($match['home_name'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                                <td>
+                                    <?php if ($match['home_score'] !== null && $match['away_score'] !== null): ?>
+                                        <span class="score-pill"><?php echo (int)$match['home_score'] . " - " . (int)$match['away_score']; ?></span>
+                                    <?php else: ?>
+                                        <span class="vs-pill">Upcoming</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><strong><?php echo htmlspecialchars($match['away_name'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4" class="empty-cell">No matches found.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </section>
 </main>
 <?php include 'footer.php'; ?>

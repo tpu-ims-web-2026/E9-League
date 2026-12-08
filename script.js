@@ -56,39 +56,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    // --- FEATURE 4: Confetti for 1st Place ---
-    const championLogo = document.querySelector('.champion-logo');
-    if (championLogo && typeof confetti === 'function') {
-        setTimeout(() => {
-            confetti({
-                particleCount: 150,
-                spread: 80,
-                origin: { y: 0.6 },
-                colors: ['#ffcc00', '#ffffff', '#121212']
-            });
-        }, 500);
-    }
-
-    // --- FEATURE 5: Page Transition (GOAL!) ---
-    const overlay = document.getElementById('transition-overlay');
-    const navLinks = document.querySelectorAll('nav a');
-
-    navLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            if (!link.href || link.href.includes('logout.php') || !overlay) return;
-
-            e.preventDefault();
-            const targetUrl = link.href;
-
-            overlay.classList.add('active');
-
-            setTimeout(() => {
-                window.location.href = targetUrl;
-            }, 600);
-        });
-    });
-
-    // --- FEATURE 6: Live Team Logo Image Preview & Size Check ---
+    // --- FEATURE 4: Live Team Logo Image Preview & Size Check ---
     const teamLogoInput = document.getElementById('team_logo');
     if (teamLogoInput) {
         const previewWrapper = document.createElement('div');

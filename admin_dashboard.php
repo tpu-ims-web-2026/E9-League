@@ -1,24 +1,31 @@
 <?php
 session_start();
 // If the user is not logged in, OR if their role is not 'admin', kick them out!
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: index.php");
     exit();
 }
-// If they pass the check, the rest of the page will load normally
 ?>
 <?php include 'header.php'; ?>
         <main>
-            <section>
-                <h2>Admin Dashboard</h2>
-                <p>Welcome to the management panel. Here you can manage league fixtures, results, standings, and teams.</p>
-            </section>
-            <section>
-                <h2>Admin Actions</h2>
-                <ul>
-                    <li><a href="update_results.php">Update Results</a></li>
-                    <li><a href="manage_teams.php">Manage Teams</a></li>
-                </ul>
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Admin Dashboard</h2>
+                        <p class="section-subtitle">Manage registered clubs, logos, fixtures, and match results.</p>
+                    </div>
+                </div>
+
+                <div class="admin-grid">
+                    <a href="update_results.php" class="admin-tile">
+                        <div class="admin-tile-title">Update Results &amp; Fixtures</div>
+                        <div class="admin-tile-desc">Schedule upcoming matches, enter scores, edit results, or remove fixtures.</div>
+                    </a>
+                    <a href="manage_teams.php" class="admin-tile">
+                        <div class="admin-tile-title">Manage Teams &amp; Logos</div>
+                        <div class="admin-tile-desc">Add new teams, upload validated club logos (max 1 MB), rename, or delete teams.</div>
+                    </a>
+                </div>
             </section>
         </main>
 <?php include 'footer.php'; ?>

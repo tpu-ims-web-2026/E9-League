@@ -47,29 +47,35 @@ include 'header.php';
 ?>
 
 <main>
-    <section>
-        <h2>Update Preferences</h2>
+    <section class="card card-narrow">
+        <div class="section-header">
+            <div>
+                <h2>User Preferences</h2>
+                <p class="section-subtitle">Your favourite team's matches appear first on the Fixtures page.</p>
+            </div>
+        </div>
 
         <?php if (isset($success_message)): ?>
-            <p style="color: #00e676;"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alert-success"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
         <?php if (isset($error_message)): ?>
-            <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alert-error"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <form action="member_dashboard.php" method="post">
-            <label for="favourite_team">Favourite Team:</label>
+            <label for="favourite_team">Favourite Team</label>
             <select id="favourite_team" name="favourite_team" required>
                 <option value="">-- Choose your team --</option>
                 <?php foreach ($teams as $team): ?>
-                    <!-- If the team matches the user's favourite, add the 'selected' attribute -->
                     <option value="<?php echo (int)$team['id']; ?>" <?php if ((int)$current_fav_id === (int)$team['id']) echo 'selected'; ?>>
                         <?php echo htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8'); ?>
                     </option>
                 <?php endforeach; ?>
             </select>
 
-            <input type="submit" value="Update Preferences">
+            <div class="form-actions">
+                <input type="submit" value="Update Preferences" style="width: 100%;">
+            </div>
         </form>
     </section>
 </main>

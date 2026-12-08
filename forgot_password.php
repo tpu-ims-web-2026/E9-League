@@ -55,40 +55,48 @@ include 'header.php';
 ?>
 
 <main>
-    <section>
-        <h2>Reset Password</h2>
+    <section class="card card-narrow">
+        <div class="section-header">
+            <div>
+                <h2>Reset Password</h2>
+                <p class="section-subtitle">Verify your account details to choose a new password.</p>
+            </div>
+        </div>
 
         <?php if (isset($error_message)): ?>
-            <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alert-error"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <!-- STEP 1: Verification Form -->
         <?php if ($step === 1): ?>
-            <p>Enter your username and email address to verify your identity.</p>
             <form action="forgot_password.php" method="post">
-                <label for="username">Username:</label>
+                <label for="username">Username</label>
                 <input type="text" id="username" name="username" value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" required>
 
-                <label for="email">Email Address:</label>
+                <label for="email">Email Address</label>
                 <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
 
-                <input type="submit" name="verify_account" value="Verify Identity">
+                <div class="form-actions">
+                    <input type="submit" name="verify_account" value="Verify Identity" style="width: 100%;">
+                </div>
             </form>
 
         <!-- STEP 2: New Password Form -->
         <?php elseif ($step === 2): ?>
-            <p style="color: #ffcc00;">Identity verified! Enter your new password below.</p>
+            <p class="alert-success">Identity verified! Enter your new password below.</p>
             <form action="forgot_password.php" method="post">
-                <label for="new_password">New Password (min 6 characters):</label>
+                <label for="new_password">New Password (min 6 characters)</label>
                 <input type="password" id="new_password" name="new_password" minlength="6" required>
 
-                <input type="submit" name="reset_password" value="Update Password">
+                <div class="form-actions">
+                    <input type="submit" name="reset_password" value="Update Password" style="width: 100%;">
+                </div>
             </form>
 
         <!-- STEP 3: Success Message -->
         <?php elseif ($step === 3): ?>
-            <p style="color: #00e676; font-weight: bold;">Your password has been successfully reset.</p>
-            <a href="login.php" style="display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #ffcc00; color: #121212; text-decoration: none; font-weight: bold; border-radius: 4px;">Return to Login</a>
+            <p class="alert-success">Your password has been successfully reset.</p>
+            <a href="login.php" class="btn" style="width: 100%;">Return to Login</a>
         <?php endif; ?>
 
     </section>

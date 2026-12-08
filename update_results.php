@@ -146,14 +146,19 @@ include 'header.php';
 ?>
 
 <main>
-    <section>
-        <h2><?php echo $edit_match ? 'Edit Match Result' : 'Add Match / Fixture'; ?></h2>
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h2><?php echo $edit_match ? 'Edit Match Result' : 'Add Match / Fixture'; ?></h2>
+                <p class="section-subtitle">Standings on the Home page update automatically from these results.</p>
+            </div>
+        </div>
 
         <?php if (isset($success_message)): ?>
-            <p style="color: #00e676;"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alert-success"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
         <?php if (isset($error_message)): ?>
-            <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
+            <p class="alert-error"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
         <form action="update_results.php" method="post">
@@ -161,8 +166,7 @@ include 'header.php';
                 <input type="hidden" name="edit_match_id" value="<?php echo (int)$edit_match['id']; ?>">
             <?php endif; ?>
 
-            <!-- Home Team Dropdown -->
-            <label for="home_team">Home Team:</label>
+            <label for="home_team">Home Team</label>
             <select name="home_team" id="home_team" required>
                 <option value="">-- Select Home Team --</option>
                 <?php foreach ($teams as $team): ?>
@@ -172,11 +176,10 @@ include 'header.php';
                 <?php endforeach; ?>
             </select>
 
-            <label for="home_score">Home Score (optional — leave both scores blank for an upcoming fixture):</label>
+            <label for="home_score">Home Score (optional — leave both scores blank for an upcoming fixture)</label>
             <input type="number" name="home_score" id="home_score" min="0" value="<?php echo ($edit_match && $edit_match['home_score'] !== null && $edit_match['home_score'] !== '') ? htmlspecialchars((string)$edit_match['home_score'], ENT_QUOTES, 'UTF-8') : ''; ?>">
 
-            <!-- Away Team Dropdown -->
-            <label for="away_team">Away Team:</label>
+            <label for="away_team">Away Team</label>
             <select name="away_team" id="away_team" required>
                 <option value="">-- Select Away Team --</option>
                 <?php foreach ($teams as $team): ?>
@@ -186,63 +189,73 @@ include 'header.php';
                 <?php endforeach; ?>
             </select>
 
-            <label for="away_score">Away Score:</label>
+            <label for="away_score">Away Score</label>
             <input type="number" name="away_score" id="away_score" min="0" value="<?php echo ($edit_match && $edit_match['away_score'] !== null && $edit_match['away_score'] !== '') ? htmlspecialchars((string)$edit_match['away_score'], ENT_QUOTES, 'UTF-8') : ''; ?>">
 
-            <label for="match_date">Match Date & Time:</label>
+            <label for="match_date">Match Date &amp; Time</label>
             <input type="datetime-local" name="match_date" id="match_date" value="<?php echo htmlspecialchars($form_match_date, ENT_QUOTES, 'UTF-8'); ?>" required>
 
-            <input type="submit" name="save_match" value="<?php echo $edit_match ? 'Update Match' : 'Save Match'; ?>">
-            <?php if ($edit_match): ?>
-                <a href="update_results.php" style="margin-left: 12px; color: #ffcc00; text-decoration: none; font-weight: bold;">Cancel</a>
-            <?php endif; ?>
+            <div class="form-actions">
+                <input type="submit" name="save_match" value="<?php echo $edit_match ? 'Update Match' : 'Save Match'; ?>">
+                <?php if ($edit_match): ?>
+                    <a href="update_results.php" class="btn-secondary">Cancel</a>
+                <?php endif; ?>
+            </div>
         </form>
     </section>
 
-    <section>
-        <h2>Existing Matches &amp; Fixtures</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Date &amp; Time</th>
-                    <th>Home Team</th>
-                    <th>Score</th>
-                    <th>Away Team</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (count($matches) > 0): ?>
-                    <?php foreach ($matches as $match): ?>
-                        <tr>
-                            <td><?php echo date('Y-m-d H:i', strtotime($match['match_date'])); ?></td>
-                            <td><?php echo htmlspecialchars($match['home_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
-                                <?php
-                                if ($match['home_score'] !== null && $match['away_score'] !== null) {
-                                    echo (int)$match['home_score'] . " - " . (int)$match['away_score'];
-                                } else {
-                                    echo "vs";
-                                }
-                                ?>
-                            </td>
-                            <td><?php echo htmlspecialchars($match['away_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
-                                <a href="update_results.php?edit=<?php echo (int)$match['id']; ?>" style="display: inline-block; background-color: #ffcc00; color: #121212; padding: 5px 10px; font-size: 14px; font-weight: bold; text-decoration: none; border-radius: 4px; margin-right: 6px; text-transform: uppercase;">Edit</a>
-                                <form action="update_results.php" method="post" style="display:inline;">
-                                    <input type="hidden" name="delete_match_id" value="<?php echo (int)$match['id']; ?>">
-                                    <input type="submit" value="Delete" onclick="return confirm('Are you sure you want to delete this match?');" style="background-color: #dc3545; color: #fff; padding: 5px 10px; font-size: 14px;">
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h2>Existing Matches &amp; Fixtures</h2>
+                <p class="section-subtitle">Edit scores, reschedule fixtures, or delete entries.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
                     <tr>
-                        <td colspan="5" style="text-align: center;">No matches recorded yet.</td>
+                        <th class="col-left">Date &amp; Time</th>
+                        <th>Home Team</th>
+                        <th>Score</th>
+                        <th>Away Team</th>
+                        <th>Actions</th>
                     </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php if (count($matches) > 0): ?>
+                        <?php foreach ($matches as $match): ?>
+                            <tr>
+                                <td class="col-left"><?php echo date('M j, Y · H:i', strtotime($match['match_date'])); ?></td>
+                                <td><strong><?php echo htmlspecialchars($match['home_name'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                                <td>
+                                    <?php if ($match['home_score'] !== null && $match['away_score'] !== null): ?>
+                                        <span class="score-pill"><?php echo (int)$match['home_score'] . " - " . (int)$match['away_score']; ?></span>
+                                    <?php else: ?>
+                                        <span class="vs-pill">Upcoming</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><strong><?php echo htmlspecialchars($match['away_name'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="update_results.php?edit=<?php echo (int)$match['id']; ?>" class="btn-edit">Edit</a>
+                                        <form action="update_results.php" method="post" class="inline-form">
+                                            <input type="hidden" name="delete_match_id" value="<?php echo (int)$match['id']; ?>">
+                                            <input type="submit" value="Delete" class="btn-delete" onclick="return confirm('Are you sure you want to delete this match?');">
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="5" class="empty-cell">No matches recorded yet.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </section>
 </main>
 <?php include 'footer.php'; ?>

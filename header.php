@@ -3,6 +3,7 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+$current_page = basename($_SERVER['PHP_SELF'] ?? 'index.php');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -10,34 +11,49 @@ if (session_status() === PHP_SESSION_NONE) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Apex Standings — League Fixtures</title>
-    <!-- Since all files are in the main folder now, this CSS link works everywhere -->
     <link rel="stylesheet" href="style.css?v=<?php echo time(); ?>">
     <script src="script.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
-    <!-- Page Transition Overlay -->
-    <div id="transition-overlay">
-        <div class="transition-text">GOAL!</div>
-        <img src="https://cdn-icons-png.flaticon.com/512/53/53283.png" class="transition-ball" alt="ball">
-    </div>
     <header>
-        <h1>Apex Standings</h1>
-        <nav>
-            <a href="index.php">Home</a>
-            <a href="fixture.php">Fixtures</a>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                        <path d="M4 22h16"/>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1><a href="index.php">Apex Standings</a></h1>
+                    <span class="brand-sub">League Hub</span>
+                </div>
+            </div>
 
-            <?php if (isset($_SESSION['user_id'])): ?>
-                <a href="member_dashboard.php">User Preferences</a>
+            <nav>
+                <a href="index.php" class="<?php echo $current_page === 'index.php' ? 'active' : ''; ?>">Standings</a>
+                <a href="fixture.php" class="<?php echo $current_page === 'fixture.php' ? 'active' : ''; ?>">Fixtures</a>
 
-                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-                    <a href="admin_dashboard.php">Admin Dashboard</a>
+                <?php if (isset($_SESSION['user_id'])): ?>
+                    <a href="member_dashboard.php" class="<?php echo $current_page === 'member_dashboard.php' ? 'active' : ''; ?>">Preferences</a>
+
+                    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                        <a href="admin_dashboard.php" class="<?php echo in_array($current_page, ['admin_dashboard.php', 'manage_teams.php', 'update_results.php'], true) ? 'active' : ''; ?>">Admin</a>
+                    <?php endif; ?>
+
+                    <a href="logout.php">Logout</a>
+                    <span class="user-pill">
+                        <span class="user-pill-dot"></span>
+                        <?php echo htmlspecialchars($_SESSION['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                <?php else: ?>
+                    <a href="register.php" class="<?php echo $current_page === 'register.php' ? 'active' : ''; ?>">Register</a>
+                    <a href="login.php" class="<?php echo $current_page === 'login.php' ? 'active' : ''; ?>">Login</a>
                 <?php endif; ?>
-
-                <a href="logout.php">Logout</a>
-            <?php else: ?>
-                <a href="register.php">Register</a>
-                <a href="login.php">Login</a>
-            <?php endif; ?>
-        </nav>
+            </nav>
+        </div>
     </header>

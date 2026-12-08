@@ -200,14 +200,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php include 'header.php'; ?>
 
         <main>
-            <section>
-                <h2><?php echo $edit_team ? 'Edit Team' : 'Add a New Team'; ?></h2>
-                <!-- Display messages here -->
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2><?php echo $edit_team ? 'Edit Team' : 'Add a New Team'; ?></h2>
+                        <p class="section-subtitle">Logos are validated server-side (JPG, PNG, GIF, WEBP — max 1 MB).</p>
+                    </div>
+                </div>
+
                 <?php if (isset($success_message)): ?>
-                    <p style="color: #00e676;"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="alert-success"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php endif; ?>
                 <?php if (isset($error_message)): ?>
-                    <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="alert-error"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php endif; ?>
 
                 <form action="manage_teams.php" method="post" enctype="multipart/form-data">
@@ -216,64 +221,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input type="hidden" name="edit_team_id" value="<?php echo (int)$edit_team['id']; ?>">
                     <?php endif; ?>
 
-                    <label for="team_name">Team Name:</label>
+                    <label for="team_name">Team Name</label>
                     <input type="text" id="team_name" name="team_name" maxlength="100" value="<?php echo $edit_team ? htmlspecialchars($edit_team['name'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
 
                     <?php if ($edit_team && !empty($edit_team['logo_path'])): ?>
-                        <div style="margin-bottom: 12px;">
-                            <span>Current Logo:</span>
-                            <img src="<?php echo htmlspecialchars($edit_team['logo_path'], ENT_QUOTES, 'UTF-8'); ?>" alt="Current Logo" style="width: 40px; height: 40px; vertical-align: middle; margin-left: 10px;">
+                        <div class="current-logo-box">
+                            <img src="<?php echo htmlspecialchars($edit_team['logo_path'], ENT_QUOTES, 'UTF-8'); ?>" alt="Current Logo">
+                            <span>Current Team Logo</span>
                         </div>
                     <?php endif; ?>
 
                     <label for="team_logo">
-                        <?php echo $edit_team ? 'Replace Team Logo (optional, JPG, PNG, GIF, WEBP — max 1 MB):' : 'Upload Team Logo (JPG, PNG, GIF, WEBP — max 1 MB):'; ?>
+                        <?php echo $edit_team ? 'Replace Team Logo (optional, JPG, PNG, GIF, WEBP — max 1 MB)' : 'Upload Team Logo (JPG, PNG, GIF, WEBP — max 1 MB)'; ?>
                     </label>
                     <input type="file" id="team_logo" name="team_logo" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" <?php echo $edit_team ? '' : 'required'; ?>>
 
-                    <input type="submit" value="<?php echo $edit_team ? 'Update Team' : 'Add Team'; ?>">
-                    <?php if ($edit_team): ?>
-                        <a href="manage_teams.php" style="margin-left: 12px; color: #ffcc00; text-decoration: none; font-weight: bold;">Cancel</a>
-                    <?php endif; ?>
+                    <div class="form-actions">
+                        <input type="submit" value="<?php echo $edit_team ? 'Update Team' : 'Add Team'; ?>">
+                        <?php if ($edit_team): ?>
+                            <a href="manage_teams.php" class="btn-secondary">Cancel</a>
+                        <?php endif; ?>
+                    </div>
                 </form>
             </section>
-            <section>
-                <h2>Existing Teams</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Logo</th>
-                            <th>Team Name</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        // Fetch all current teams to display them
-                        $stmt = $pdo->query("SELECT id, name, logo_path FROM teams ORDER BY name ASC");
-                        $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-                        foreach ($teams as $team):
-                        ?>
-                        <tr>
-                            <td>
-                                <?php if (!empty($team['logo_path'])): ?>
-                                    <img src="<?php echo htmlspecialchars($team['logo_path'], ENT_QUOTES, 'UTF-8'); ?>" alt="Logo" style="width: 30px; height: 30px;">
-                                <?php endif; ?>
-                            </td>
-                            <td><?php echo htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>
-                                <a href="manage_teams.php?edit=<?php echo (int)$team['id']; ?>" style="display: inline-block; background-color: #ffcc00; color: #121212; padding: 5px 10px; font-size: 14px; font-weight: bold; text-decoration: none; border-radius: 4px; margin-right: 6px; text-transform: uppercase;">Edit</a>
-                                <!-- This small form safely sends the ID of the team to delete -->
-                                <form action="manage_teams.php" method="post" style="display:inline;">
-                                    <input type="hidden" name="delete_team_id" value="<?php echo (int)$team['id']; ?>">
-                                    <input type="submit" value="Delete" onclick="return confirm('Are you sure you want to delete this team?');" style="background-color: #dc3545; color: #fff; padding: 5px 10px; font-size: 14px;">
-                                </form>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <h2>Existing Teams</h2>
+                        <p class="section-subtitle">Edit team names/logos or remove unused teams.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Logo</th>
+                                <th class="col-left">Team Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php
+                            $stmt = $pdo->query("SELECT id, name, logo_path FROM teams ORDER BY name ASC");
+                            $teams = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                            foreach ($teams as $team):
+                            ?>
+                            <tr>
+                                <td>
+                                    <?php if (!empty($team['logo_path'])): ?>
+                                        <img src="<?php echo htmlspecialchars($team['logo_path'], ENT_QUOTES, 'UTF-8'); ?>" alt="Logo" class="team-logo">
+                                    <?php else: ?>
+                                        <span class="team-avatar"><?php echo htmlspecialchars(strtoupper(mb_substr($team['name'], 0, 2)), ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="col-left"><strong><?php echo htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="manage_teams.php?edit=<?php echo (int)$team['id']; ?>" class="btn-edit">Edit</a>
+                                        <form action="manage_teams.php" method="post" class="inline-form">
+                                            <input type="hidden" name="delete_team_id" value="<?php echo (int)$team['id']; ?>">
+                                            <input type="submit" value="Delete" class="btn-delete" onclick="return confirm('Are you sure you want to delete this team?');">
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </main>
 <?php include 'footer.php'; ?>

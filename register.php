@@ -43,23 +43,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php include 'header.php'; ?>
         <main>
-            <section>
-                <h2>Registration Form</h2>
+            <section class="card card-narrow">
+                <div class="section-header">
+                    <div>
+                        <h2>Create Account</h2>
+                        <p class="section-subtitle">Join Apex Standings to track your favourite club.</p>
+                    </div>
+                </div>
+
                 <?php if (isset($error)): ?>
-                    <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="alert-error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php endif; ?>
 
                 <form action="register.php" method="post">
-                    <label for="username">Username:</label>
+                    <label for="username">Username</label>
                     <input type="text" id="username" name="username" minlength="3" maxlength="50" value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" required>
 
-                    <label for="email">Email:</label>
+                    <label for="email">Email</label>
                     <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($email, ENT_QUOTES, 'UTF-8'); ?>" required>
 
-                    <label for="password">Password (min 6 characters):</label>
+                    <label for="password">Password (min 6 characters)</label>
                     <input type="password" id="password" name="password" minlength="6" required>
 
-                    <input type="submit" value="Register">
+                    <div class="form-actions">
+                        <input type="submit" value="Register" style="width: 100%;">
+                    </div>
+
+                    <div class="form-footer-link">
+                        Already have an account? <a href="login.php">Sign in</a>
+                    </div>
                 </form>
             </section>
         </main>
