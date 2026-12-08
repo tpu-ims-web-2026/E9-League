@@ -54,8 +54,11 @@ include 'header.php';
         
         <!-- The Search Form -->
         <form action="fixture.php" method="get" style="margin-bottom: 20px;">
-            <input type="text" name="search" placeholder="Search for a team..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>">
+            <input type="text" name="search" placeholder="Search for a team..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search'], ENT_QUOTES, 'UTF-8') : ''; ?>">
             <button type="submit" style="padding: 5px 15px;">Search</button>
+            <?php if (isset($_GET['search']) && trim($_GET['search']) !== ''): ?>
+                <a href="fixture.php" style="margin-left: 10px; color: #ffcc00; text-decoration: none; font-weight: bold;">Clear</a>
+            <?php endif; ?>
         </form>
 
         <table>
@@ -77,18 +80,18 @@ include 'header.php';
                         ?>
                         <tr style="<?php echo $row_style; ?>">
                             <td><?php echo date('Y-m-d H:i', strtotime($match['match_date'])); ?></td>
-                            <td><?php echo htmlspecialchars($match['home_name']); ?></td>
+                            <td><?php echo htmlspecialchars($match['home_name'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td>
                                 <!-- If scores exist, show them. Otherwise show 'vs' for upcoming matches -->
                                 <?php 
                                 if ($match['home_score'] !== null && $match['away_score'] !== null) {
-                                    echo $match['home_score'] . " - " . $match['away_score'];
+                                    echo (int)$match['home_score'] . " - " . (int)$match['away_score'];
                                 } else {
                                     echo "vs";
                                 }
                                 ?>
                             </td>
-                            <td><?php echo htmlspecialchars($match['away_name']); ?></td>
+                            <td><?php echo htmlspecialchars($match['away_name'], ENT_QUOTES, 'UTF-8'); ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

@@ -10,16 +10,26 @@ require 'config.php';
 $user_id = $_SESSION['user_id'];
 
 // Handle the form submission
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['favourite_team'])) {
-    $fav_team_id = $_POST['favourite_team'];
-    
-    try {
-        // Update the favourite_team_id column for this specific user
-        $stmt = $pdo->prepare("UPDATE users SET favourite_team_id = ? WHERE id = ?");
-        $stmt->execute([$fav_team_id, $user_id]);
-        $success_message = "Favourite team updated successfully!";
-    } catch(PDOException $e) {
-        $error_message = "Database error: " . $e->getMessage();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['favourite_team'])) {
+    $fav_team_id = filter_var($_POST['favourite_team'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+    if ($fav_team_id === false) {
+        $error_message = "Please choose a valid team.";
+    } else {
+        try {
+            $stmt = $pdo->prepare("SELECT id FROM teams WHERE id = ?");
+            $stmt->execute([$fav_team_id]);
+            if (!$stmt->fetch()) {
+                $error_message = "Selected team was not found.";
+            } else {
+                // Update the favourite_team_id column for this specific user
+                $stmt = $pdo->prepare("UPDATE users SET favourite_team_id = ? WHERE id = ?");
+                $stmt->execute([$fav_team_id, $user_id]);
+                $success_message = "Favourite team updated successfully!";
+            }
+        } catch (PDOException $e) {
+            $error_message = "Could not update favourite team. Please try again.";
+        }
     }
 }
 
@@ -27,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['favourite_team'])) {
 $stmt = $pdo->prepare("SELECT favourite_team_id FROM users WHERE id = ?");
 $stmt->execute([$user_id]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
-$current_fav_id = $user['favourite_team_id'];
+$current_fav_id = $user['favourite_team_id'] ?? null;
 
 // Fetch all teams to populate the dropdown menu
 $stmt = $pdo->query("SELECT id, name FROM teams ORDER BY name ASC");
@@ -39,21 +49,25 @@ include 'header.php';
 <main>
     <section>
         <h2>Update Preferences</h2>
-        
-        <?php if (isset($success_message)) echo "<p style='color: green;'>$success_message</p>"; ?>
-        <?php if (isset($error_message)) echo "<p style='color: red;'>$error_message</p>"; ?>
 
-        <form action="" method="post">
+        <?php if (isset($success_message)): ?>
+            <p style="color: #00e676;"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php endif; ?>
+        <?php if (isset($error_message)): ?>
+            <p style="color: #ff4c4c;"><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></p>
+        <?php endif; ?>
+
+        <form action="member_dashboard.php" method="post">
             <label for="favourite_team">Favourite Team:</label>
             <select id="favourite_team" name="favourite_team" required>
                 <option value="">-- Choose your team --</option>
                 <?php foreach ($teams as $team): ?>
                     <!-- If the team matches the user's favourite, add the 'selected' attribute -->
-                    <option value="<?php echo $team['id']; ?>" <?php if ($current_fav_id == $team['id']) echo 'selected'; ?>>
-                        <?php echo htmlspecialchars($team['name']); ?>
+                    <option value="<?php echo (int)$team['id']; ?>" <?php if ((int)$current_fav_id === (int)$team['id']) echo 'selected'; ?>>
+                        <?php echo htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8'); ?>
                     </option>
                 <?php endforeach; ?>
-            </select><br><br>
+            </select>
 
             <input type="submit" value="Update Preferences">
         </form>

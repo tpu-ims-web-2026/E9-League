@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>League Fixtures</title>
+    <title>Apex Standings — League Fixtures</title>
     <!-- Since all files are in the main folder now, this CSS link works everywhere -->
     <link rel="stylesheet" href="style.css?v=<?php echo time(); ?>">
     <script src="script.js" defer></script>
@@ -18,25 +18,23 @@ if (session_status() === PHP_SESSION_NONE) {
 <body>
     <!-- Page Transition Overlay -->
     <div id="transition-overlay">
-        <h1 class="transition-text">GOAL!</h1>
+        <div class="transition-text">GOAL!</div>
         <img src="https://cdn-icons-png.flaticon.com/512/53/53283.png" class="transition-ball" alt="ball">
     </div>
     <header>
-        <h1>League Fixtures</h1>
+        <h1>Apex Standings</h1>
         <nav>
             <a href="index.php">Home</a>
             <a href="fixture.php">Fixtures</a>
-            
+
             <?php if (isset($_SESSION['user_id'])): ?>
                 <a href="member_dashboard.php">User Preferences</a>
-                
-                <?php if ($_SESSION['role'] === 'admin'): ?>
-                    <!-- Admin links are updated to point to the main folder -->
+
+                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
                     <a href="admin_dashboard.php">Admin Dashboard</a>
                 <?php endif; ?>
-                
-                <a href="logout.php">Logout</a>
 
+                <a href="logout.php">Logout</a>
             <?php else: ?>
                 <a href="register.php">Register</a>
                 <a href="login.php">Login</a>
