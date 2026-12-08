@@ -6,7 +6,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     exit();
 }
 
-require 'db_connect.php';
+require 'config.php';
 
 // 2. Handle the Form Submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {

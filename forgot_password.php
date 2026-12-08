@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'db_connect.php';
+require 'config.php';
 
 $step = 1; // Default to the first step (verification)
 $user_id = null;

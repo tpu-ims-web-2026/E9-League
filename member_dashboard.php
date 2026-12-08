@@ -6,7 +6,7 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
-require 'db_connect.php';
+require 'config.php';
 $user_id = $_SESSION['user_id'];
 
 // Handle the form submission

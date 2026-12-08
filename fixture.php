@@ -1,6 +1,6 @@
 <?php
 session_start();
-require 'db_connect.php';
+require 'config.php';
 
 // 1. Get the current user's favourite team (if they are logged in)
 $fav_team_id = null;
@@ -14,38 +14,36 @@ if (isset($_SESSION['user_id'])) {
 }
 
 // 2. Handle the Search feature
-$search_query = "";
-$search_params = [];
-if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
+$where = "";
+$params = [];
+if (isset($_GET['search']) && trim($_GET['search']) !== '') {
     $search_term = trim($_GET['search']);
-    // We search if the term matches either the Home team OR the Away team
-    $search_query = "WHERE t1.name LIKE ? OR t2.name LIKE ?";
-    $search_params = ["%$search_term%", "%$search_term%"];
+    $where = "WHERE t1.name LIKE ? OR t2.name LIKE ?";
+    $params[] = "%$search_term%";
+    $params[] = "%$search_term%";
 }
 
-// 3. Build the SQL Query
-// We JOIN the teams table twice (t1 for home, t2 for away) to fetch the actual team names
-$sql = "SELECT m.match_date, m.home_score, m.away_score, 
-               t1.name AS home_name, t1.id AS home_id, 
+// 3. Build ORDER BY (pin favourite team first using bound parameters)
+$order_by = "m.match_date DESC";
+if ($fav_team_id !== null) {
+    $order_by = "(t1.id = ? OR t2.id = ?) DESC, m.match_date DESC";
+    $params[] = (int)$fav_team_id;
+    $params[] = (int)$fav_team_id;
+}
+
+// 4. Fetch matches with a fully prepared statement
+$sql = "SELECT m.match_date, m.home_score, m.away_score,
+               t1.name AS home_name, t1.id AS home_id,
                t2.name AS away_name, t2.id AS away_id
         FROM matches m
         JOIN teams t1 ON m.home_team_id = t1.id
         JOIN teams t2 ON m.away_team_id = t2.id
-        $search_query
-        ORDER BY ";
-        
-// 4. Pin the favourite team to the top
-if ($fav_team_id) {
-    // This evaluates to 1 if it's the favourite team, and 0 if it isn't. 
-    // Sorting by DESC pushes the 1s to the very top!
-    $sql .= "(t1.id = " . intval($fav_team_id) . " OR t2.id = " . intval($fav_team_id) . ") DESC, ";
-}
-
-$sql .= "m.match_date DESC"; // After pinning favourites, sort the rest by newest date
+        $where
+        ORDER BY $order_by";
 
 $stmt = $pdo->prepare($sql);
-$stmt->execute($search_params);
-$matches = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$stmt->execute($params);
+$matches = $stmt->fetchAll();
 
 include 'header.php';
 ?>
@@ -54,7 +52,7 @@ include 'header.php';
     <section>
         <h2>League Fixtures & Results</h2>
         
-        <!-- The Search Form[cite: 4] -->
+        <!-- The Search Form -->
         <form action="fixture.php" method="get" style="margin-bottom: 20px;">
             <input type="text" name="search" placeholder="Search for a team..." value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>">
             <button type="submit" style="padding: 5px 15px;">Search</button>

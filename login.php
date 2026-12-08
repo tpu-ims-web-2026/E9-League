@@ -1,6 +1,6 @@
 <?php
 session_start(); // This must be called before using $_SESSION
-require 'db_connect.php';
+require 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = $_POST['username'];

@@ -1,5 +1,5 @@
 <?php
-require 'db_connect.php';
+require 'config.php';
 include 'header.php';
 
 // 2. Fetch all teams from the database (NOW INCLUDING THE LOGO)
