@@ -58,8 +58,20 @@ function handle_logo_upload(array $file): array
     return ['path' => $target_file, 'error' => null];
 }
 
+/**
+ * Remove a local team logo stored inside uploads/.
+ */
+function delete_local_logo(?string $path): void
+{
+    if ($path !== null && strpos($path, 'uploads/') === 0 && is_file($path)) {
+        @unlink($path);
+    }
+}
+
+$edit_team = null;
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Check if this is a DELETE request
+    // 1. Delete Team
     if (isset($_POST['delete_team_id'])) {
         $team_id_to_delete = filter_var($_POST['delete_team_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
@@ -67,17 +79,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = "Invalid team selected.";
         } else {
             try {
-                // Note: If a team has matches linked to it, SQL will block the deletion
-                // to protect your match history (Foreign Key Constraint).
+                $stmt = $pdo->prepare("SELECT logo_path FROM teams WHERE id = ?");
+                $stmt->execute([$team_id_to_delete]);
+                $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                // Note: If a team has matches linked to it, SQL will block deletion
+                // via the foreign key constraint to protect match history.
                 $stmt = $pdo->prepare("DELETE FROM teams WHERE id = ?");
                 $stmt->execute([$team_id_to_delete]);
+
+                if ($existing && $stmt->rowCount() > 0) {
+                    delete_local_logo($existing['logo_path']);
+                }
                 $success_message = "Team deleted successfully!";
             } catch (PDOException $e) {
                 $error_message = "Cannot delete this team. It might have matches attached to it!";
             }
         }
     }
-    // Otherwise, it is an ADD TEAM request
+    // 2. Update Team
+    elseif (($_POST['action'] ?? '') === 'update_team') {
+        $edit_team_id = filter_var($_POST['edit_team_id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $team_name = trim($_POST['team_name'] ?? '');
+
+        if ($edit_team_id === false) {
+            $error_message = "Invalid team selected for editing.";
+        } else {
+            $stmt = $pdo->prepare("SELECT id, name, logo_path FROM teams WHERE id = ?");
+            $stmt->execute([$edit_team_id]);
+            $current_team = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$current_team) {
+                $error_message = "Team not found.";
+            } elseif ($team_name === '') {
+                $error_message = "Team name is required.";
+                $edit_team = $current_team;
+                $edit_team['name'] = $team_name;
+            } elseif (mb_strlen($team_name) > 100) {
+                $error_message = "Team name must be 100 characters or fewer.";
+                $edit_team = $current_team;
+                $edit_team['name'] = $team_name;
+            } else {
+                $has_new_logo = isset($_FILES['team_logo']) && $_FILES['team_logo']['error'] !== UPLOAD_ERR_NO_FILE;
+                $new_logo_path = null;
+
+                if ($has_new_logo) {
+                    $upload = handle_logo_upload($_FILES['team_logo']);
+                    if ($upload['error'] !== null) {
+                        $error_message = $upload['error'];
+                        $edit_team = $current_team;
+                        $edit_team['name'] = $team_name;
+                    } else {
+                        $new_logo_path = $upload['path'];
+                    }
+                }
+
+                if (!isset($error_message)) {
+                    try {
+                        if ($new_logo_path !== null) {
+                            $stmt = $pdo->prepare("UPDATE teams SET name = ?, logo_path = ? WHERE id = ?");
+                            $stmt->execute([$team_name, $new_logo_path, $edit_team_id]);
+                            delete_local_logo($current_team['logo_path']);
+                        } else {
+                            $stmt = $pdo->prepare("UPDATE teams SET name = ? WHERE id = ?");
+                            $stmt->execute([$team_name, $edit_team_id]);
+                        }
+                        $success_message = "Team updated successfully!";
+                        $edit_team = null;
+                    } catch (PDOException $e) {
+                        if ($new_logo_path !== null) {
+                            delete_local_logo($new_logo_path);
+                        }
+                        $error_message = "Could not update team. A team with that name may already exist.";
+                        $edit_team = $current_team;
+                        $edit_team['name'] = $team_name;
+                    }
+                }
+            }
+        }
+    }
+    // 3. Add Team
     elseif (isset($_POST['team_name'])) {
         $team_name = trim($_POST['team_name'] ?? '');
 
@@ -96,12 +177,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute([$team_name, $upload['path']]);
                     $success_message = "Team added successfully!";
                 } catch (PDOException $e) {
-                    if (is_file($upload['path'])) {
-                        @unlink($upload['path']);
-                    }
+                    delete_local_logo($upload['path']);
                     $error_message = "Could not add team. A team with that name may already exist.";
                 }
             }
+        }
+    }
+} elseif (isset($_GET['edit'])) {
+    $edit_id = filter_var($_GET['edit'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($edit_id !== false) {
+        $stmt = $pdo->prepare("SELECT id, name, logo_path FROM teams WHERE id = ?");
+        $stmt->execute([$edit_id]);
+        $found_team = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($found_team) {
+            $edit_team = $found_team;
+        } else {
+            $error_message = "Team not found.";
         }
     }
 }
@@ -110,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <main>
             <section>
-                <h2>Add a New Team</h2>
+                <h2><?php echo $edit_team ? 'Edit Team' : 'Add a New Team'; ?></h2>
                 <!-- Display messages here -->
                 <?php if (isset($success_message)): ?>
                     <p style="color: #00e676;"><?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?></p>
@@ -120,13 +211,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form action="manage_teams.php" method="post" enctype="multipart/form-data">
+                    <?php if ($edit_team): ?>
+                        <input type="hidden" name="action" value="update_team">
+                        <input type="hidden" name="edit_team_id" value="<?php echo (int)$edit_team['id']; ?>">
+                    <?php endif; ?>
+
                     <label for="team_name">Team Name:</label>
-                    <input type="text" id="team_name" name="team_name" maxlength="100" required>
+                    <input type="text" id="team_name" name="team_name" maxlength="100" value="<?php echo $edit_team ? htmlspecialchars($edit_team['name'], ENT_QUOTES, 'UTF-8') : ''; ?>" required>
 
-                    <label for="team_logo">Upload Team Logo (JPG, PNG, GIF, WEBP — max 1 MB):</label>
-                    <input type="file" id="team_logo" name="team_logo" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" required>
+                    <?php if ($edit_team && !empty($edit_team['logo_path'])): ?>
+                        <div style="margin-bottom: 12px;">
+                            <span>Current Logo:</span>
+                            <img src="<?php echo htmlspecialchars($edit_team['logo_path'], ENT_QUOTES, 'UTF-8'); ?>" alt="Current Logo" style="width: 40px; height: 40px; vertical-align: middle; margin-left: 10px;">
+                        </div>
+                    <?php endif; ?>
 
-                    <input type="submit" value="Add Team">
+                    <label for="team_logo">
+                        <?php echo $edit_team ? 'Replace Team Logo (optional, JPG, PNG, GIF, WEBP — max 1 MB):' : 'Upload Team Logo (JPG, PNG, GIF, WEBP — max 1 MB):'; ?>
+                    </label>
+                    <input type="file" id="team_logo" name="team_logo" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" <?php echo $edit_team ? '' : 'required'; ?>>
+
+                    <input type="submit" value="<?php echo $edit_team ? 'Update Team' : 'Add Team'; ?>">
+                    <?php if ($edit_team): ?>
+                        <a href="manage_teams.php" style="margin-left: 12px; color: #ffcc00; text-decoration: none; font-weight: bold;">Cancel</a>
+                    <?php endif; ?>
                 </form>
             </section>
             <section>
@@ -155,10 +263,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </td>
                             <td><?php echo htmlspecialchars($team['name'], ENT_QUOTES, 'UTF-8'); ?></td>
                             <td>
+                                <a href="manage_teams.php?edit=<?php echo (int)$team['id']; ?>" style="display: inline-block; background-color: #ffcc00; color: #121212; padding: 5px 10px; font-size: 14px; font-weight: bold; text-decoration: none; border-radius: 4px; margin-right: 6px; text-transform: uppercase;">Edit</a>
                                 <!-- This small form safely sends the ID of the team to delete -->
                                 <form action="manage_teams.php" method="post" style="display:inline;">
                                     <input type="hidden" name="delete_team_id" value="<?php echo (int)$team['id']; ?>">
-                                    <input type="submit" value="Delete" onclick="return confirm('Are you sure you want to delete this team?');" style="background-color: #dc3545; padding: 5px 10px; font-size: 14px;">
+                                    <input type="submit" value="Delete" onclick="return confirm('Are you sure you want to delete this team?');" style="background-color: #dc3545; color: #fff; padding: 5px 10px; font-size: 14px;">
                                 </form>
                             </td>
                         </tr>
