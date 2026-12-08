@@ -3,7 +3,7 @@
 Course project for **IMS207 / IMS301 Web Design and Internet Programming (Fall 2026)**.
 
 - **Topic Code:** E9 — League fixtures and standings
-- **Author:** `@Haju7`
+- **Author:** Feras Elborno (`@Haju7`)
 
 ## Features
 - **Dynamic Standings (Signature Feature):** League standings (`Played`, `Won`, `Drawn`, `Lost`, `GD`, `Points`) are calculated dynamically from match results on every load of `index.php` and are never stored in the database.
