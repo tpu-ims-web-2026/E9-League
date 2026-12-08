@@ -15,8 +15,8 @@ body {
     margin: 0;
     padding: 0;
     cursor: url('https://cdn-icons-png.flaticon.com/32/53/53283.png'), auto;
-    
-    /* NEW: Flexbox layout to stretch the page to 100% of the viewport height */
+
+    /* Flexbox layout to stretch the page to 100% of the viewport height */
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -28,7 +28,7 @@ header {
     padding: 20px;
     text-align: center;
     border-bottom: 2px solid var(--neon-yellow);
-    box-shadow: 0 0 15px rgba(255, 204, 0, 0.2); /* The Glow Effect */
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.2);
 }
 
 header h1 {
@@ -39,10 +39,19 @@ header h1 {
     text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
 }
 
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+}
+
 nav a {
     color: var(--text-light);
     text-decoration: none;
-    margin: 0 15px;
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 4px;
     font-weight: 700;
     text-transform: uppercase;
     font-size: 14px;
@@ -52,8 +61,6 @@ nav a {
 nav a:hover {
     color: var(--matte-black);
     background-color: var(--neon-yellow);
-    padding: 5px 10px;
-    border-radius: 4px;
     box-shadow: 0 0 10px var(--neon-yellow);
 }
 
@@ -66,9 +73,9 @@ main {
     background-color: var(--dark-grey);
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    
-    /* NEW: This tells the main content area to stretch and fill all available empty space */
-    flex: 1; 
+
+    /* Stretch and fill available empty space */
+    flex: 1;
     box-sizing: border-box;
 }
 
@@ -105,7 +112,19 @@ tr:hover td {
 }
 
 /* Forms & Buttons */
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], select {
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="datetime-local"],
+input[type="file"],
+select {
     width: 100%;
     padding: 10px;
     margin-bottom: 15px;
@@ -116,7 +135,13 @@ input[type="text"], input[type="email"], input[type="password"], input[type="num
     box-sizing: border-box;
 }
 
-input[type="text"]:focus, select:focus {
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="datetime-local"]:focus,
+input[type="file"]:focus,
+select:focus {
     outline: none;
     border-color: var(--neon-yellow);
     box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
@@ -130,7 +155,7 @@ input[type="submit"], button {
     font-weight: bold;
     text-transform: uppercase;
     border-radius: 4px;
-    cursor: inherit; /* Inherits the ball cursor */
+    cursor: inherit;
     transition: all 0.3s;
 }
 
@@ -139,21 +164,50 @@ input[type="submit"]:hover, button:hover {
     transform: translateY(-2px);
 }
 
+#logo-preview-wrapper {
+    margin-bottom: 15px;
+    display: none;
+}
+
+#logo-preview {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border: 2px solid var(--neon-yellow);
+    border-radius: 6px;
+    display: block;
+    margin-top: 6px;
+}
+
+.upload-warning {
+    color: #ff4c4c;
+    font-size: 13px;
+    margin: -8px 0 15px 0;
+}
+
 /* Footer */
 footer {
     text-align: center;
     padding: 20px;
-    /* NEW: 'auto' forces it to the very bottom under the stretched main section */
-    margin-top: auto; 
+    margin-top: auto;
     background-color: var(--dark-grey);
     border-top: 1px solid #333;
     font-size: 12px;
+    color: #888;
+}
+
+.footer-links {
+    margin-top: 10px;
 }
 
 footer a {
     color: var(--neon-yellow);
     text-decoration: none;
     margin: 0 10px;
+}
+
+footer a:hover {
+    text-decoration: underline;
 }
 
 /* --- Cookie Banner --- */
@@ -167,7 +221,7 @@ footer a {
     padding: 15px 20px;
     border-top: 2px solid var(--neon-yellow);
     box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.6);
-    
+
     /* Flexbox keeps the text on the left and buttons on the right */
     display: flex;
     justify-content: space-between;
@@ -202,7 +256,6 @@ footer a {
 .champion-logo {
     box-shadow: 0 0 15px var(--neon-yellow);
     border-radius: 50%;
-    /* This makes the logo pulse in and out */
     animation: pulse 2s infinite;
 }
 
@@ -223,11 +276,10 @@ footer a {
     justify-content: center;
     flex-direction: column;
     opacity: 0;
-    pointer-events: none; /* Lets clicks pass through when hidden */
+    pointer-events: none;
     transition: opacity 0.2s ease;
 }
 
-/* When active, the screen goes black */
 #transition-overlay.active {
     opacity: 1;
     pointer-events: all;
@@ -236,6 +288,7 @@ footer a {
 .transition-text {
     color: var(--neon-yellow);
     font-size: 5rem;
+    font-weight: 900;
     text-transform: uppercase;
     letter-spacing: 5px;
     text-shadow: 0 0 20px var(--neon-yellow);
@@ -243,7 +296,6 @@ footer a {
     transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* The text pops onto the screen */
 #transition-overlay.active .transition-text {
     transform: scale(1);
 }
@@ -255,7 +307,86 @@ footer a {
     transition: transform 0.6s ease-in-out;
 }
 
-/* The ball rolls in from the left side of the screen */
 #transition-overlay.active .transition-ball {
     transform: translateX(0) rotate(1080deg);
+}
+
+/* --- Responsive Design for Mobile & Tablet --- */
+@media (max-width: 768px) {
+    header {
+        padding: 15px 10px;
+    }
+
+    header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+
+    nav {
+        gap: 8px 10px;
+    }
+
+    nav a {
+        font-size: 12px;
+        padding: 5px 8px;
+    }
+
+    main {
+        margin: 15px 10px;
+        padding: 15px;
+        width: auto;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    th, td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .cookie-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .cookie-buttons {
+        display: flex;
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .transition-text {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.25rem;
+    }
+
+    nav {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    h2 {
+        font-size: 1.15rem;
+    }
+
+    main form:not([style*="display:inline"]) input[type="submit"],
+    main form button {
+        width: 100%;
+    }
+
+    .cookie-buttons button {
+        margin-left: 0;
+        margin-right: 10px;
+    }
 }
