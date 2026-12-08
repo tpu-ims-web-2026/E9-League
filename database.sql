@@ -36,7 +36,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`id`, `username`, `email`, `password`, `role`, `favourite_team_id`) VALUES
-(1, 'adminfiras', 'admin@test.com', '$2y$10$XtpiY/8xwvMdvXXFMtTGSeTmfOwSjMrz5pibz16uWiCCSvMd5csbS', 'admin', 5),
+(1, 'adminfiras', 'admin@test.com', '$2y$10$wYv6kK0uP7Q7IKrWYe0DpOXTfyR19FjAQIwI5P50ngUHDqR/T/qA6', 'admin', 5),
 (3, 'member1', 'member1@example.com', '$2y$10$RJX4.osqzB1lQ1iinMX3eug9O4RF/KgnhgPmMO9dGgZbDzjNqEIMy', 'member', 1);
 
 CREATE TABLE `matches` (
